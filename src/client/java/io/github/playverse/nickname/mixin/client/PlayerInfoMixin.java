@@ -19,7 +19,6 @@ public abstract class PlayerInfoMixin {
     @Final
     private GameProfile profile;
 
-    // 다른 모드도 TAB 이름을 이어서 수정할 수 있도록 반환값만 바꾼다
     @ModifyReturnValue(method = "getTabListDisplayName", at = @At("RETURN"))
     private Component universalNickname$replaceTabName(Component original) {
         String uuid = profile.getId().toString();

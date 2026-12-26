@@ -18,7 +18,7 @@ public class UniversalNickname implements ModInitializer {
     public void onInitialize() {
         NicknameNetworking.register();
         ServerLifecycleEvents.SERVER_STARTING.register(DataManager.getInstance()::load);
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> DataManager.getInstance().save());
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> DataManager.getInstance().unload());
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> NicknameCommand.register(dispatcher));
     }
 }

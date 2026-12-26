@@ -12,7 +12,6 @@ import java.util.Optional;
 
 class NicknameChatFormatter {
 
-    /** "<계정 이름> 내용" 형식이면 계정 이름을 닉네임으로 바꾼다. */
     static Component format(Component message) {
         ClientPacketListener connection = Minecraft.getInstance().getConnection();
         if (connection == null) return message;
@@ -38,7 +37,6 @@ class NicknameChatFormatter {
                 .append(Component.literal(nickname).setStyle(color == null ? style : style.withColor(color)))
                 .append(Component.literal("> ").setStyle(style));
 
-        // 본문은 조각마다 원래 스타일을 유지한다
         int[] skip = {prefixLength};
         message.visit((s, text) -> {
             int cut = Math.min(skip[0], text.length());

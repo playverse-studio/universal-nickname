@@ -4,8 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import io.github.playverse.nickname.data.DataManager;
-import io.github.playverse.nickname.network.NicknameNetworking;
+import io.github.playverse.nickname.api.Nicknames;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -14,14 +13,12 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
 public class NicknameCommand {
 
-    private static final int MAX_LENGTH = 16;
     private static final List<String> COLORS =
             List.of("red", "blue", "green", "yellow", "aqua", "gold", "light_purple", "white");
 
@@ -40,48 +37,41 @@ public class NicknameCommand {
 
     private static int show(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
-        DataManager data = DataManager.getInstance();
-        String nickname = Objects.requireNonNullElse(data.getNickname(player.getUUID()), player.getName().getString());
-        String color = Objects.requireNonNullElse(data.getNicknameColor(player.getUUID()), "기본값");
-        return reply(context, Component.literal("현재 닉네임: " + nickname + "\n닉네임 색상: " + color));
+        ChatFormatting color = Nicknames.getColor(player.getUUID());
+        return reply(context, Component.literal("현재 닉네임: " + Nicknames.nameOf(player)
+                + "\n닉네임 색상: " + (color == null ? "기본값" : color.getName())));
     }
 
     private static int set(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
         String nickname = StringArgumentType.getString(context, "name").trim();
-        if (nickname.isBlank()) return fail(context, "닉네임은 비워 둘 수 없습니다");
-        if (nickname.codePointCount(0, nickname.length()) > MAX_LENGTH) {
-            return fail(context, "닉네임은 " + MAX_LENGTH + "자를 초과할 수 없습니다");
-        }
+        if (!Nicknames.isValid(nickname)) return fail(context, "닉네임은 1~" + Nicknames.MAX_LENGTH + "자여야 합니다");
 
-        DataManager.getInstance().setNickname(player.getUUID(), nickname);
-        NicknameNetworking.broadcast(player);
+        Nicknames.set(player.getUUID(), nickname);
         return reply(context, Component.literal("닉네임을 '" + nickname + "'(으)로 설정했습니다"));
     }
 
     private static int reset(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
-        DataManager.getInstance().resetNickname(player.getUUID());
-        NicknameNetworking.broadcast(player);
+        Nicknames.reset(player.getUUID());
         return reply(context, Component.literal("닉네임을 초기화했습니다"));
     }
 
     private static int setColor(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
-        String color = StringArgumentType.getString(context, "color").toLowerCase(Locale.ROOT);
-        if (!COLORS.contains(color)) return fail(context, "사용할 수 없는 색상입니다");
+        String name = StringArgumentType.getString(context, "color").toLowerCase(Locale.ROOT);
+        if (!COLORS.contains(name)) return fail(context, "사용할 수 없는 색상입니다");
 
-        DataManager.getInstance().setNicknameColor(player.getUUID(), color);
-        NicknameNetworking.broadcast(player);
+        ChatFormatting color = ChatFormatting.getByName(name);
+        Nicknames.setColor(player.getUUID(), color);
         return reply(context, Component.literal("닉네임 색상을 '")
-                .append(Component.literal(color).withStyle(ChatFormatting.getByName(color)))
+                .append(Component.literal(name).withStyle(color))
                 .append("'(으)로 설정했습니다"));
     }
 
     private static int resetColor(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
-        DataManager.getInstance().resetNicknameColor(player.getUUID());
-        NicknameNetworking.broadcast(player);
+        Nicknames.resetColor(player.getUUID());
         return reply(context, Component.literal("닉네임 색상을 초기화했습니다"));
     }
 

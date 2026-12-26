@@ -5,7 +5,6 @@ import net.minecraft.ChatFormatting;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** 서버가 보내준 닉네임과 색상 */
 public class ClientNicknameCache {
 
     private static final Map<String, String> NICKNAMES = new ConcurrentHashMap<>();
@@ -16,12 +15,10 @@ public class ClientNicknameCache {
         put(COLORS, uuid, ChatFormatting.getByName(color));
     }
 
-    /** 없으면 null */
     public static String getNickname(String uuid) {
         return NICKNAMES.get(uuid);
     }
 
-    /** 없으면 null */
     public static ChatFormatting getColor(String uuid) {
         return COLORS.get(uuid);
     }
