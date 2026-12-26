@@ -1,11 +1,9 @@
-
-
 {
 	"schemaVersion": 1,
 	"id": "universal_nickname",
 	"version": "${version}",
-	"name": "Universal Nickname & Teams",
-	"description": "A universal server-side nickname and team management mod.",
+	"name": "Universal Nickname",
+	"description": "A universal nickname mod.",
 	"authors": [
 		"2no"
 	],

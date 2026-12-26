@@ -1,13 +1,12 @@
-
 {
-  "required": true,
-  "package": "io.github.playverse.nickname.mixin.client",
-  "compatibilityLevel": "JAVA_21",
-  "client": [
-    "PlayerRendererMixin",
-    "PlayerInfoMixin"
-  ],
-  "injectors": {
-    "defaultRequire": 1
-  }
+	"required": true,
+	"package": "io.github.playverse.nickname.mixin.client",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"PlayerRendererMixin",
+		"PlayerInfoMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
 }

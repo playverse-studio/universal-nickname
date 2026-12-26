@@ -1,39 +1,33 @@
-
 package io.github.playverse.nickname.data;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
-
+import io.github.playverse.nickname.UniversalNickname;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.storage.LevelResource;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
+/** 닉네임과 닉네임 색상을 월드 폴더의 universal_nickname/data.json에 보관한다. */
 public class DataManager {
 
-    private static final Gson GSON =
-            new GsonBuilder().setPrettyPrinting().create();
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final DataManager INSTANCE = new DataManager();
 
-    private static final DataManager INSTANCE =
-            new DataManager();
+    private final Map<String, String> nicknames = new LinkedHashMap<>();
+    private final Map<String, String> nicknameColors = new LinkedHashMap<>();
 
-    private final Map<String, String> nicknames =
-            new LinkedHashMap<>();
-
-    private final Map<String, String> nicknameColors =
-            new LinkedHashMap<>();
-
-    private Path filePath;
-    private boolean loaded = false;
+    private Path file;
+    // 읽기에 실패한 파일을 빈 데이터로 덮어쓰지 않기 위한 표시
+    private boolean loaded;
 
     private DataManager() {}
 
@@ -41,228 +35,84 @@ public class DataManager {
         return INSTANCE;
     }
 
-    // 데이터 불러오기
     public void load(MinecraftServer server) {
-
+        file = server.getWorldPath(LevelResource.ROOT).resolve("universal_nickname/data.json");
         loaded = false;
-
-        filePath = server.getWorldPath(LevelResource.ROOT)
-                .resolve("universal_nickname/data.json");
-
-        Map<String, String> loadedNicknames =
-                new LinkedHashMap<>();
-
-        Map<String, String> loadedColors =
-                new LinkedHashMap<>();
+        nicknames.clear();
+        nicknameColors.clear();
 
         try {
-            Files.createDirectories(filePath.getParent());
-
-            if (Files.exists(filePath)) {
-
-                String json = Files.readString(
-                        filePath,
-                        StandardCharsets.UTF_8
-                );
-
-                DataFile data =
-                        GSON.fromJson(json, DataFile.class);
-
-                if (data != null) {
-
-                    if (data.nicknames != null) {
-                        data.nicknames.forEach((uuid, nickname) -> {
-
-                            if (uuid == null || nickname == null
-                                    || nickname.isBlank()) {
-                                return;
-                            }
-
-                            try {
-                                UUID.fromString(uuid);
-                                loadedNicknames.put(uuid, nickname);
-                            } catch (IllegalArgumentException ignored) {
-                            }
-                        });
-                    }
-
-                    if (data.nicknameColors != null) {
-                        data.nicknameColors.forEach((uuid, color) -> {
-
-                            if (uuid == null || color == null
-                                    || color.isBlank()) {
-                                return;
-                            }
-
-                            try {
-                                UUID.fromString(uuid);
-                                loadedColors.put(
-                                        uuid,
-                                        color.toLowerCase()
-                                );
-                            } catch (IllegalArgumentException ignored) {
-                            }
-                        });
-                    }
-                }
+            DataFile data = Files.exists(file) ? GSON.fromJson(Files.readString(file), DataFile.class) : null;
+            if (data != null) {
+                copyValid(data.nicknames, nicknames);
+                copyValid(data.nicknameColors, nicknameColors);
+                nicknameColors.replaceAll((uuid, color) -> color.toLowerCase(Locale.ROOT));
             }
-
-            nicknames.clear();
-            nicknames.putAll(loadedNicknames);
-
-            nicknameColors.clear();
-            nicknameColors.putAll(loadedColors);
-
             loaded = true;
-
-            System.out.println(
-                    "[Universal Nickname] Data loaded! Nicknames: "
-                            + nicknames.size()
-                            + ", Colors: "
-                            + nicknameColors.size()
-            );
-
-        } catch (IOException | JsonParseException | IllegalStateException e) {
-
-            nicknames.clear();
-            nicknameColors.clear();
-            loaded = false;
-
-            System.err.println(
-                    "[Universal Nickname] Failed to load nickname data! "
-                            + "Saving is disabled to protect existing data."
-            );
-
-            e.printStackTrace();
+        } catch (IOException | JsonParseException e) {
+            UniversalNickname.LOGGER.error("Failed to load {}. Saving is disabled to protect it.", file, e);
         }
     }
 
-    // 데이터 저장
     public void save() {
-
-        if (filePath == null || !loaded) {
-            return;
-        }
-
-        Path tempPath = filePath.resolveSibling(
-                filePath.getFileName() + ".tmp"
-        );
+        if (!loaded) return;
 
         try {
-            Files.createDirectories(filePath.getParent());
-
-            DataFile data = new DataFile();
-            data.nicknames.putAll(nicknames);
-            data.nicknameColors.putAll(nicknameColors);
-
-            Files.writeString(
-                    tempPath,
-                    GSON.toJson(data),
-                    StandardCharsets.UTF_8
-            );
-
-            try {
-                Files.move(
-                        tempPath,
-                        filePath,
-                        StandardCopyOption.REPLACE_EXISTING,
-                        StandardCopyOption.ATOMIC_MOVE
-                );
-
-            } catch (AtomicMoveNotSupportedException e) {
-
-                Files.move(
-                        tempPath,
-                        filePath,
-                        StandardCopyOption.REPLACE_EXISTING
-                );
-            }
-
+            Files.createDirectories(file.getParent());
+            // 저장 도중 꺼져도 기존 파일이 깨지지 않도록 임시 파일을 거친다
+            Path temp = file.resolveSibling("data.json.tmp");
+            Files.writeString(temp, GSON.toJson(new DataFile(nicknames, nicknameColors)));
+            Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
-
-            System.err.println(
-                    "[Universal Nickname] Failed to save nickname data!"
-            );
-
-            e.printStackTrace();
+            UniversalNickname.LOGGER.error("Failed to save {}", file, e);
         }
     }
 
-    // 닉네임 확인
+    /** 설정하지 않았으면 null */
     public String getNickname(UUID uuid) {
-
-        if (uuid == null) {
-            return null;
-        }
-
         return nicknames.get(uuid.toString());
     }
 
-    // 닉네임 설정
     public void setNickname(UUID uuid, String nickname) {
-
-        if (uuid == null || nickname == null || nickname.isBlank()) {
-            return;
-        }
-
         nicknames.put(uuid.toString(), nickname);
         save();
     }
 
-    // 닉네임 초기화
     public void resetNickname(UUID uuid) {
-
-        if (uuid == null) {
-            return;
-        }
-
         nicknames.remove(uuid.toString());
         save();
     }
 
-    // 개인 닉네임 색상 확인
+    /** 설정하지 않았으면 null */
     public String getNicknameColor(UUID uuid) {
-
-        if (uuid == null) {
-            return null;
-        }
-
         return nicknameColors.get(uuid.toString());
     }
 
-    // 개인 닉네임 색상 설정
     public void setNicknameColor(UUID uuid, String color) {
-
-        if (uuid == null || color == null || color.isBlank()) {
-            return;
-        }
-
-        nicknameColors.put(
-                uuid.toString(),
-                color.toLowerCase()
-        );
-
+        nicknameColors.put(uuid.toString(), color);
         save();
     }
 
-    // 개인 닉네임 색상 초기화
     public void resetNicknameColor(UUID uuid) {
-
-        if (uuid == null) {
-            return;
-        }
-
         nicknameColors.remove(uuid.toString());
         save();
     }
 
-    // JSON 저장 및 불러오기용 클래스
-    private static class DataFile {
-
-        private Map<String, String> nicknames =
-                new LinkedHashMap<>();
-
-        private Map<String, String> nicknameColors =
-                new LinkedHashMap<>();
+    private static void copyValid(Map<String, String> from, Map<String, String> to) {
+        if (from == null) return;
+        from.forEach((uuid, value) -> {
+            if (isUuid(uuid) && value != null && !value.isBlank()) to.put(uuid, value);
+        });
     }
+
+    private static boolean isUuid(String value) {
+        try {
+            UUID.fromString(value);
+            return true;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    private record DataFile(Map<String, String> nicknames, Map<String, String> nicknameColors) {}
 }

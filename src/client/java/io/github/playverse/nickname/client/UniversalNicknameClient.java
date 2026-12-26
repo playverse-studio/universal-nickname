@@ -1,22 +1,19 @@
-
 package io.github.playverse.nickname.client;
 
+import io.github.playverse.nickname.network.NicknameSyncPayload;
 import net.fabricmc.api.ClientModInitializer;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import io.github.playverse.nickname.client.NicknameClientNetworking;
-import io.github.playverse.nickname.client.TeamClientNetworking;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 public class UniversalNicknameClient implements ClientModInitializer {
 
-    private static final Logger LOGGER =
-            LoggerFactory.getLogger("universal_nickname");
-
     @Override
     public void onInitializeClient() {
-        TeamClientNetworking.register();
-        NicknameClientNetworking.register();
-        LOGGER.info("NicknameClientNetworking 등록 완료!");
-        LOGGER.info("Universal Nickname client initialized!");
+        ClientPlayNetworking.registerGlobalReceiver(NicknameSyncPayload.TYPE, (payload, context) ->
+                ClientNicknameCache.setNickname(payload.playerUuid(), payload.nickname(), payload.color()));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientNicknameCache.clear());
+        ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) ->
+                overlay ? message : NicknameChatFormatter.format(message));
     }
 }

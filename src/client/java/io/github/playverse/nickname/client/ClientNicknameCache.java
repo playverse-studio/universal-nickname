@@ -1,57 +1,38 @@
 package io.github.playverse.nickname.client;
 
+import net.minecraft.ChatFormatting;
+
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/** 서버가 보내준 닉네임과 색상 */
 public class ClientNicknameCache {
 
-    private static final Map<String, String> NICKNAMES =
-            new ConcurrentHashMap<>();
+    private static final Map<String, String> NICKNAMES = new ConcurrentHashMap<>();
+    private static final Map<String, ChatFormatting> COLORS = new ConcurrentHashMap<>();
 
-    private static final Map<String, String> NICKNAME_COLORS =
-            new ConcurrentHashMap<>();
-
-    public static void setNickname(
-            String uuid,
-            String nickname,
-            String color
-    ) {
-        if (nickname == null || nickname.isBlank()) {
-            NICKNAMES.remove(uuid);
-        } else {
-            NICKNAMES.put(uuid, nickname);
-        }
-
-        if (color == null || color.isBlank()) {
-            NICKNAME_COLORS.remove(uuid);
-        } else {
-            NICKNAME_COLORS.put(uuid, color);
-        }
+    public static void setNickname(String uuid, String nickname, String color) {
+        put(NICKNAMES, uuid, nickname.isBlank() ? null : nickname);
+        put(COLORS, uuid, ChatFormatting.getByName(color));
     }
 
-    // 기존 코드와의 호환성을 위한 메서드
-    public static void setNickname(String uuid, String nickname) {
-        setNickname(uuid, nickname, getNicknameColor(uuid));
-    }
-
+    /** 없으면 null */
     public static String getNickname(String uuid) {
         return NICKNAMES.get(uuid);
     }
 
-    public static String getNicknameColor(String uuid) {
-        return NICKNAME_COLORS.get(uuid);
-    }
-
-    public static void setNicknameColor(String uuid, String color) {
-        if (color == null || color.isBlank()) {
-            NICKNAME_COLORS.remove(uuid);
-        } else {
-            NICKNAME_COLORS.put(uuid, color);
-        }
+    /** 없으면 null */
+    public static ChatFormatting getColor(String uuid) {
+        return COLORS.get(uuid);
     }
 
     public static void clear() {
         NICKNAMES.clear();
-        NICKNAME_COLORS.clear();
+        COLORS.clear();
+    }
+
+    private static <T> void put(Map<String, T> map, String uuid, T value) {
+        if (value == null) map.remove(uuid);
+        else map.put(uuid, value);
     }
 }
