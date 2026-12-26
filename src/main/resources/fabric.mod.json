@@ -1,0 +1,30 @@
+
+
+{
+	"schemaVersion": 1,
+	"id": "universal_nickname",
+	"version": "${version}",
+	"name": "Universal Nickname & Teams",
+	"description": "A universal server-side nickname and team management mod.",
+	"authors": [
+		"2no"
+	],
+	"mixins": [
+		"universal_nickname.client.mixins.json"
+	],
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.universal.nickname.UniversalNickname"
+		],
+		"client": [
+			"dev.universal.nickname.client.UniversalNicknameClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.17.2",
+		"minecraft": "~1.21.1",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
