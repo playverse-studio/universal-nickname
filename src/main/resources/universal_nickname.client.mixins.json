@@ -1,7 +1,7 @@
 
 {
   "required": true,
-  "package": "dev.universal.nickname.mixin.client",
+  "package": "io.github.playverse.nickname.mixin.client",
   "compatibilityLevel": "JAVA_21",
   "client": [
     "PlayerRendererMixin",

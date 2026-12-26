@@ -15,10 +15,10 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"dev.universal.nickname.UniversalNickname"
+			"io.github.playverse.nickname.UniversalNickname"
 		],
 		"client": [
-			"dev.universal.nickname.client.UniversalNicknameClient"
+			"io.github.playverse.nickname.client.UniversalNicknameClient"
 		]
 	},
 	"depends": {

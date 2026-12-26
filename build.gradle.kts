@@ -1,0 +1,68 @@
+plugins {
+	id("fabric-loom")
+	`maven-publish`
+}
+
+version = providers.gradleProperty("mod_version").get()
+group = providers.gradleProperty("maven_group").get()
+
+base {
+	archivesName = providers.gradleProperty("archives_base_name")
+}
+
+loom {
+	splitEnvironmentSourceSets()
+
+	mods {
+		register("universal_nickname") {
+			sourceSet(sourceSets.main.get())
+			sourceSet(sourceSets.getByName("client"))
+		}
+	}
+}
+
+dependencies {
+	minecraft("com.mojang:minecraft:${providers.gradleProperty("minecraft_version").get()}")
+	mappings(loom.officialMojangMappings())
+
+	modImplementation("net.fabricmc:fabric-loader:${providers.gradleProperty("loader_version").get()}")
+	modImplementation("net.fabricmc.fabric-api:fabric-api:${providers.gradleProperty("fabric_api_version").get()}")
+}
+
+tasks.processResources {
+	val modVersion = project.version
+
+	inputs.property("version", modVersion)
+
+	filesMatching("fabric.mod.json") {
+		expand("version" to modVersion)
+	}
+}
+
+tasks.withType<JavaCompile>().configureEach {
+	options.release = 21
+}
+
+java {
+	withSourcesJar()
+
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}
+
+tasks.jar {
+	val projectName = project.name
+	inputs.property("projectName", projectName)
+
+	from("LICENSE") {
+		rename { "${it}_$projectName" }
+	}
+}
+
+publishing {
+	publications {
+		register<MavenPublication>("mavenJava") {
+			from(components["java"])
+		}
+	}
+}
