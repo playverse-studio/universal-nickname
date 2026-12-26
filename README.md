@@ -36,18 +36,15 @@ Nicknames.reset(player.uuid)
 
 ### 의존성 추가
 
-`settings.gradle.kts`
-
-```kotlin
-includeBuild("mods/universal-nickname")
-```
-
 `build.gradle.kts`
 
 ```kotlin
-implementation("io.github.playverse:universal-nickname") {
-	targetConfiguration = "namedElements"
-	isTransitive = false
+repositories {
+	maven("https://jitpack.io")
+}
+
+dependencies {
+	modImplementation("com.github.playverse-studio:universal-nickname:1.0.0")
 }
 ```
 
