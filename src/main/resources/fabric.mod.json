@@ -10,6 +10,7 @@
 	"mixins": [
 		"universal_nickname.client.mixins.json"
 	],
+	"license": "MIT",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
