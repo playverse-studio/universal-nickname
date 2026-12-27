@@ -1,0 +1,12 @@
+{
+	"config.universal_nickname.title": "닉네임",
+	"config.universal_nickname.show": "닉네임 표시",
+	"config.universal_nickname.show.chat": "채팅",
+	"config.universal_nickname.show.tab": "TAB 목록",
+	"config.universal_nickname.show.name_tag": "머리 위 이름표",
+	"config.universal_nickname.players": "플레이어 권한",
+	"config.universal_nickname.players.rename": "닉네임 직접 바꾸기",
+	"config.universal_nickname.players.rename.description": "끄면 관리자만 /nick으로 바꿀 수 있습니다.",
+	"config.universal_nickname.players.recolor": "닉네임 색상 직접 바꾸기",
+	"config.universal_nickname.players.recolor.description": "끄면 관리자만 /nick color로 바꿀 수 있습니다."
+}

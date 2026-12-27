@@ -10,10 +10,11 @@ public class UniversalNicknameClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        NicknameClientConfig.register();
         ClientPlayNetworking.registerGlobalReceiver(NicknameSyncPayload.TYPE, (payload, context) ->
                 ClientNicknameCache.setNickname(payload.playerUuid(), payload.nickname(), payload.color()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientNicknameCache.clear());
         ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) ->
-                overlay ? message : NicknameChatFormatter.format(message));
+                overlay || !NicknameClientConfig.SHOW_IN_CHAT.getValue() ? message : NicknameChatFormatter.format(message));
     }
 }

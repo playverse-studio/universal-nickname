@@ -21,12 +21,31 @@ loom {
 	}
 }
 
+// Without the sibling checkout, as on JitPack, use the published mod.
+val isLocal = gradle.parent != null || gradle.includedBuilds.any { it.name == "universal-config" }
+
+repositories {
+	maven("https://jitpack.io") {
+		content { includeGroup("com.github.playverse-studio") }
+	}
+}
+
 dependencies {
 	minecraft("com.mojang:minecraft:${providers.gradleProperty("minecraft_version").get()}")
 	mappings(loom.officialMojangMappings())
 
 	modImplementation("net.fabricmc:fabric-loader:${providers.gradleProperty("loader_version").get()}")
 	modImplementation("net.fabricmc.fabric-api:fabric-api:${providers.gradleProperty("fabric_api_version").get()}")
+	modRuntimeOnly("net.fabricmc:fabric-language-kotlin:${providers.gradleProperty("fabric_kotlin_version").get()}")
+
+	if (isLocal) {
+		implementation("io.github.playverse:universal-config") {
+			targetConfiguration = "namedElements"
+			isTransitive = false
+		}
+	} else {
+		modImplementation("com.github.playverse-studio:universal-config:${providers.gradleProperty("universal_config_version").get()}")
+	}
 }
 
 tasks.processResources {

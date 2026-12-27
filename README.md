@@ -2,6 +2,8 @@
 
 닉네임과 닉네임 색상을 관리하는 Fabric 모드 (Minecraft 1.21.1)
 
+[Universal Config](https://github.com/playverse-studio/universal-config)와 Fabric Language Kotlin이 필요합니다.
+
 ## 명령어
 
 | 명령어 | 설명 |
@@ -10,6 +12,15 @@
 | `/nick set <이름>` | 닉네임 설정 (최대 16자) |
 | `/nick color <색상>` | 닉네임 색상 설정 |
 | `/nick reset`, `/nick color reset` | 초기화 |
+
+## 설정
+
+[Universal Config](https://github.com/playverse-studio/universal-config)의 설정 창이나 `/configs`로 바꿉니다.
+
+| 항목 | 설명 |
+|---|---|
+| `show.chat`, `show.tab`, `show.name_tag` | 채팅, TAB 목록, 이름표에 닉네임 표시 (내 설정) |
+| `players.rename`, `players.recolor` | 플레이어가 닉네임과 색상을 직접 바꿀 수 있는지 (서버 설정). 관리자는 항상 바꿀 수 있음 |
 
 ## API
 
@@ -44,7 +55,7 @@ repositories {
 }
 
 dependencies {
-	modImplementation("com.github.playverse-studio:universal-nickname:1.0.0")
+	modImplementation("com.github.playverse-studio:universal-nickname:1.1.0")
 }
 ```
 

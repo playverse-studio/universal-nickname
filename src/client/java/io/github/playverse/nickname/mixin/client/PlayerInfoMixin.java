@@ -3,6 +3,7 @@ package io.github.playverse.nickname.mixin.client;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.mojang.authlib.GameProfile;
 import io.github.playverse.nickname.client.ClientNicknameCache;
+import io.github.playverse.nickname.client.NicknameClientConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
@@ -21,6 +22,7 @@ public abstract class PlayerInfoMixin {
 
     @ModifyReturnValue(method = "getTabListDisplayName", at = @At("RETURN"))
     private Component universalNickname$replaceTabName(Component original) {
+        if (!NicknameClientConfig.SHOW_IN_TAB.getValue()) return original;
         String uuid = profile.getId().toString();
         String nickname = ClientNicknameCache.getNickname(uuid);
         ChatFormatting color = ClientNicknameCache.getColor(uuid);

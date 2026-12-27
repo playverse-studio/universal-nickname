@@ -1,0 +1,12 @@
+{
+	"config.universal_nickname.title": "Nicknames",
+	"config.universal_nickname.show": "Show nicknames",
+	"config.universal_nickname.show.chat": "Chat",
+	"config.universal_nickname.show.tab": "Tab list",
+	"config.universal_nickname.show.name_tag": "Above heads",
+	"config.universal_nickname.players": "Players",
+	"config.universal_nickname.players.rename": "Players can change their nickname",
+	"config.universal_nickname.players.rename.description": "If off, only operators can use /nick.",
+	"config.universal_nickname.players.recolor": "Players can change their color",
+	"config.universal_nickname.players.recolor.description": "If off, only operators can use /nick color."
+}

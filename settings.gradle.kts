@@ -14,3 +14,9 @@ pluginManagement {
 }
 
 rootProject.name = "universal-nickname"
+
+if (gradle.parent == null) {
+	listOf("universal-config", "universal-window", "ModernUI-MC")
+		.filter { file("../$it/gradle.properties").exists() }
+		.forEach { includeBuild("../$it") }
+}

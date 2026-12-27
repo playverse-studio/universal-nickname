@@ -4,6 +4,8 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import io.github.playverse.config.api.Option;
+import io.github.playverse.nickname.NicknameConfig;
 import io.github.playverse.nickname.api.Nicknames;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -43,6 +45,7 @@ public class NicknameCommand {
     }
 
     private static int set(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        if (!isAllowed(context, NicknameConfig.CAN_RENAME)) return fail(context, "닉네임은 관리자만 바꿀 수 있습니다");
         ServerPlayer player = context.getSource().getPlayerOrException();
         String nickname = StringArgumentType.getString(context, "name").trim();
         if (!Nicknames.isValid(nickname)) return fail(context, "닉네임은 1~" + Nicknames.MAX_LENGTH + "자여야 합니다");
@@ -52,12 +55,14 @@ public class NicknameCommand {
     }
 
     private static int reset(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        if (!isAllowed(context, NicknameConfig.CAN_RENAME)) return fail(context, "닉네임은 관리자만 바꿀 수 있습니다");
         ServerPlayer player = context.getSource().getPlayerOrException();
         Nicknames.reset(player.getUUID());
         return reply(context, Component.literal("닉네임을 초기화했습니다"));
     }
 
     private static int setColor(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        if (!isAllowed(context, NicknameConfig.CAN_RECOLOR)) return fail(context, "닉네임 색상은 관리자만 바꿀 수 있습니다");
         ServerPlayer player = context.getSource().getPlayerOrException();
         String name = StringArgumentType.getString(context, "color").toLowerCase(Locale.ROOT);
         if (!COLORS.contains(name)) return fail(context, "사용할 수 없는 색상입니다");
@@ -70,9 +75,14 @@ public class NicknameCommand {
     }
 
     private static int resetColor(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        if (!isAllowed(context, NicknameConfig.CAN_RECOLOR)) return fail(context, "닉네임 색상은 관리자만 바꿀 수 있습니다");
         ServerPlayer player = context.getSource().getPlayerOrException();
         Nicknames.resetColor(player.getUUID());
         return reply(context, Component.literal("닉네임 색상을 초기화했습니다"));
+    }
+
+    private static boolean isAllowed(CommandContext<CommandSourceStack> context, Option<Boolean> option) {
+        return option.getValue() || context.getSource().hasPermission(2);
     }
 
     private static int reply(CommandContext<CommandSourceStack> context, Component message) {
