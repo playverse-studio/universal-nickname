@@ -55,7 +55,7 @@ repositories {
 }
 
 dependencies {
-	modImplementation("com.github.playverse-studio:universal-nickname:1.1.0")
+	modImplementation("com.github.playverse-studio:universal-nickname:1.1.1")
 }
 ```
 
