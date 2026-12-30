@@ -14,10 +14,10 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"io.github.playverse.nickname.UniversalNickname"
+			"io.github.playverse.nickname.UniversalNicknameFabric"
 		],
 		"client": [
-			"io.github.playverse.nickname.client.UniversalNicknameClient"
+			"io.github.playverse.nickname.client.UniversalNicknameClientFabric"
 		]
 	},
 	"depends": {

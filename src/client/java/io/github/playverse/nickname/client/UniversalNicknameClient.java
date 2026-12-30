@@ -1,14 +1,12 @@
 package io.github.playverse.nickname.client;
 
 import io.github.playverse.nickname.network.NicknameSyncPayload;
-import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
-public class UniversalNicknameClient implements ClientModInitializer {
+public class UniversalNicknameClient {
 
-    @Override
     public void onInitializeClient() {
         NicknameClientConfig.register();
         ClientPlayNetworking.registerGlobalReceiver(NicknameSyncPayload.TYPE, (payload, context) ->
